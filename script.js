@@ -1,5 +1,5 @@
-﻿document.addEventListener("DOMContentLoaded", function () {
-    console.log("AIU Wellness JavaScript loaded successfully.");
+document.addEventListener("DOMContentLoaded", function () {
+    console.log("AIU Wellness & Consultation JavaScript loaded successfully.");
 
     /* =========================================================
        0. CENTRAL CONFIG — single source for contacts & links
@@ -117,31 +117,328 @@
         }
     ];
 
+    const consultations = [
+        {
+            key: "consult-clarity",
+            icon: "🕯️",
+            number: "01",
+            title: "Clarity Call",
+            subtitle: "",
+            modalTitle: "Clarity Call",
+            intro: "A short, focused conversation to name what is really bothering you and leave with one clear next step.",
+            price: "₹499",
+            duration: "30 minutes",
+            supports: [
+                "Gaining clarity on one specific concern or decision",
+                "Understanding which AIU offering may suit you",
+                "Calming overwhelm and finding your first small step"
+            ],
+            note: "Ideal if you are new to AIU Wellness & Consultation or unsure where to begin."
+        },
+        {
+            key: "consult-emotional-release",
+            icon: "💧",
+            number: "02",
+            title: "Emotional Release & Inner Child Session",
+            subtitle: "",
+            modalTitle: "Emotional Release & Inner Child Session",
+            intro: "A gentle space to feel, release and soften old emotional weight, with guided inner child reflection.",
+            price: "₹1,499",
+            duration: "60 minutes",
+            supports: [
+                "Releasing stored emotions such as sadness, anger or guilt",
+                "Reconnecting with the younger self who still needs care",
+                "Breathwork and grounding to settle your system",
+                "A simple practice to carry into your week"
+            ],
+            note: "This session is intended for reflective and wellness support."
+        },
+        {
+            key: "consult-dharma",
+            icon: "🧭",
+            number: "03",
+            title: "Dharma & Life Direction Consultation",
+            subtitle: "",
+            modalTitle: "Dharma & Life Direction Consultation",
+            intro: "For moments of career confusion, burnout or a quiet feeling that your life is out of alignment with who you are.",
+            price: "₹2,499",
+            duration: "60 minutes",
+            supports: [
+                "Exploring your values, strengths and what truly drains you",
+                "Making peace with a major change or crossroads",
+                "Building courage and a realistic first-step plan",
+                "Aligning work and life with your deeper purpose"
+            ],
+            note: "Best suited for career shifts, new beginnings and decisions that feel heavy."
+        },
+        {
+            key: "consult-relationships",
+            icon: "🤍",
+            number: "04",
+            title: "Relationships & Self-Worth Deep Dive",
+            subtitle: "",
+            modalTitle: "Relationships & Self-Worth Deep Dive",
+            intro: "An extended session to understand your patterns in love, family and friendship, and to rebuild your sense of worth from within.",
+            price: "₹3,499",
+            duration: "90 minutes",
+            supports: [
+                "Recognising repeating relationship patterns and triggers",
+                "Working with limiting beliefs around love and deserving",
+                "Forgiveness, compassion and healthy boundaries",
+                "Opening your heart to the connection you desire"
+            ],
+            note: "Includes a written summary of key insights and practices after the session."
+        },
+        {
+            key: "consult-clarity-intensive",
+            icon: "🌱",
+            number: "05",
+            title: "Return to Clarity Intensive",
+            subtitle: "",
+            modalTitle: "Return to Clarity Intensive",
+            intro: "A focused mini-journey for those who want deeper support than a single session, without committing to the full 8-week Return to Self journey.",
+            price: "₹5,999",
+            duration: "3 sessions of 60 minutes + WhatsApp support for 2 weeks",
+            supports: [
+                "Moving from confusion to a clear, steady direction",
+                "Emotional release, mindset work and personalised practices",
+                "Check-ins and voice-note support between sessions",
+                "A closing session to integrate what you have learned"
+            ],
+            note: "Sessions are held within 2 to 3 weeks and can be upgraded into Return to Self."
+        }
+    ];
+
+    const corporateOfferings = [
+        {
+            key: "corp-destress",
+            icon: "🌬️",
+            number: "01",
+            title: "Destress at Work",
+            subtitle: "",
+            modalTitle: "Destress at Work",
+            intro: "A relaxing, practical workshop to help your team release stress, reset the nervous system and return to work with energy.",
+            price: "₹3,999",
+            duration: "1 hour",
+            isQuote: true,
+            supports: [
+                "Understanding how stress shows up in the body and mind",
+                "Guided breathwork, grounding and short desk-friendly resets",
+                "Simple tools employees can use during a busy day"
+            ],
+            note: "Suitable for teams of any size."
+        },
+        {
+            key: "corp-time",
+            icon: "⏳",
+            number: "02",
+            title: "Time Optimisation & Priority Mastery",
+            subtitle: "",
+            modalTitle: "Time Optimisation & Priority Mastery",
+            intro: "A hands-on session to help people stop feeling busy and start feeling effective.",
+            price: "₹3,999",
+            duration: "1 hour",
+            isQuote: true,
+            supports: [
+                "Identifying time drains, distractions and habits that cost focus",
+                "Prioritising with a simple, repeatable framework",
+                "Planning a balanced day that protects energy as well as output",
+                "Reducing procrastination and decision fatigue"
+            ],
+            note: "Participants leave with a personal action plan."
+        },
+        {
+            key: "corp-communication",
+            icon: "💬",
+            number: "03",
+            title: "Mindful Communication & Emotional Intelligence",
+            subtitle: "",
+            modalTitle: "Mindful Communication & Emotional Intelligence",
+            intro: "Help your team listen better, respond instead of react and handle difficult conversations with maturity.",
+            price: "₹3,999",
+            duration: "1 hour",
+            isQuote: true,
+            supports: [
+                "Recognising emotional triggers at work",
+                "Practising calm, clear and compassionate communication",
+                "Building trust and healthier team relationships"
+            ],
+            note: "Works well for managers, project teams and customer-facing roles."
+        },
+        {
+            key: "corp-burnout",
+            icon: "🛡️",
+            number: "04",
+            title: "Burnout Awareness & Healthy Boundaries",
+            subtitle: "",
+            modalTitle: "Burnout Awareness & Healthy Boundaries",
+            intro: "An honest conversation about overwork, pressure and the importance of rest, designed to protect your people before they run empty.",
+            price: "₹3,999",
+            duration: "1 hour",
+            isQuote: true,
+            supports: [
+                "Spotting early signs of burnout and emotional exhaustion",
+                "Setting boundaries around workload, availability and expectations",
+                "Building sustainable routines for rest and recovery",
+                "Encouraging a culture where it is safe to speak up"
+            ],
+            note: "This session is awareness-based and is not a substitute for medical or psychological care."
+        },
+        {
+            key: "corp-custom",
+            icon: "🧩",
+            number: "05",
+            title: "Custom Wellness Series",
+            subtitle: "",
+            modalTitle: "Custom Wellness Series",
+            intro: "A tailored programme that combines the sessions above across a few weeks, shaped around your team's needs and schedule.",
+            price: "₹3,999 per hour",
+            duration: "4-hour series: ₹15,996",
+            isQuote: true,
+            supports: [
+                "Starting with a short discovery call to understand your culture and challenges",
+                "Choosing a mix of destress, time management, communication and boundaries sessions",
+                "Building lasting habits through repetition rather than a single event",
+                "Flexible online or on-site delivery"
+            ],
+            note: "Share your team size and goals and we will propose a plan."
+        }
+    ];
+
+    const sadhanas = [
+        {
+            key: "sadhana-light",
+            icon: "🪔",
+            number: "01",
+            title: "Light Within Sitting",
+            subtitle: "",
+            modalTitle: "Light Within Sitting",
+            intro: "A single guided sitting to experience your inner light and receive a simple practice to begin with.",
+            price: "₹1,111",
+            duration: "60 minutes, one-time",
+            supportsHeading: "WHAT THIS SADHANA SUPPORTS",
+            supports: [
+                "Guided meditation to quiet the mind and open the heart",
+                "Connecting with divine love and inner stillness",
+                "One personalised mantra or affirmation to carry forward"
+            ],
+            note: "A gentle starting point if you are new to sadhana."
+        },
+        {
+            key: "sadhana-full-moon",
+            icon: "🌕",
+            number: "02",
+            title: "Full Moon Group Sadhana",
+            subtitle: "",
+            modalTitle: "Full Moon Group Sadhana",
+            intro: "A shared evening of meditation, intention-setting and release, held in the energy of the full moon.",
+            price: "₹499 per person",
+            duration: "90 minutes, group",
+            supportsHeading: "WHAT THIS SADHANA SUPPORTS",
+            supports: [
+                "Letting go of what no longer serves you",
+                "Setting clear, heart-led intentions for the month ahead",
+                "Feeling held within a supportive circle"
+            ],
+            note: "Held online. Dates are shared on Instagram and WhatsApp."
+        },
+        {
+            key: "sadhana-manifestation",
+            icon: "✨",
+            number: "03",
+            title: "Manifestation Sadhana",
+            subtitle: "(7 Days)",
+            modalTitle: "Manifestation Sadhana (7 Days)",
+            intro: "A week of daily guided practice to get clear on what you truly wish for and align your thoughts, emotions and actions with it.",
+            price: "₹2,999",
+            duration: "7 days",
+            supportsHeading: "WHAT THIS SADHANA SUPPORTS",
+            supports: [
+                "Clarifying your deepest wish and the feeling behind it",
+                "Daily 15-minute guided practice with a live opening and closing session",
+                "Releasing doubt, fear and limiting beliefs around receiving",
+                "WhatsApp support throughout the week"
+            ],
+            note: "Best for a specific intention such as relationships, work, abundance or peace."
+        },
+        {
+            key: "sadhana-divine-love",
+            icon: "🪷",
+            number: "04",
+            title: "Divine Love Sadhana",
+            subtitle: "(21 Days)",
+            modalTitle: "Divine Love Sadhana (21 Days)",
+            intro: "Three weeks of devotion and inner work to heal the heart, build self-love and open to divine love guiding your life.",
+            price: "₹5,999",
+            duration: "21 days",
+            supportsHeading: "WHAT THIS SADHANA SUPPORTS",
+            supports: [
+                "Daily practice combining meditation, mantra and journaling",
+                "Three live guided sessions, one each week",
+                "Emotional release and forgiveness as part of the path",
+                "Personalised guidance by voice note and WhatsApp"
+            ],
+            note: "A good fit if you are healing, rebuilding or longing for deeper connection."
+        },
+        {
+            key: "sadhana-ascension",
+            icon: "🌟",
+            number: "05",
+            title: "Ascension Path",
+            subtitle: "(40 Days)",
+            modalTitle: "Ascension Path (40 Days)",
+            intro: "A deep immersion for those ready to commit to their spiritual growth, inner transformation and a steadier connection with their higher self.",
+            price: "₹9,999",
+            duration: "40 days",
+            supportsHeading: "WHAT THIS SADHANA SUPPORTS",
+            supports: [
+                "A structured 40-day daily practice built around your intention",
+                "Weekly 1:1 sessions with personalised adjustments",
+                "Integration of manifestation, self-connection and dharma alignment",
+                "Ongoing support and a closing ceremony to seal the journey"
+            ],
+            note: "Requires commitment to daily practice. Discovery call recommended before joining."
+        }
+    ];
+
     const offeringMap = {};
-    offerings.forEach(function (o) { offeringMap[o.key] = o; });
+    [offerings, consultations, corporateOfferings, sadhanas].forEach(function (group) {
+        group.forEach(function (o) { offeringMap[o.key] = o; });
+    });
 
     /* =========================================================
-       2. RENDER OFFERINGS GRID (cards from JS data)
+       2. RENDER OFFERINGS GRIDS (shared renderer for all categories)
        ========================================================= */
-    const offeringsGrid = document.getElementById("offeringsGrid");
-    if (offeringsGrid) {
-        offeringsGrid.innerHTML = offerings.map(function (o) {
+    function renderOfferingGrid(containerId, items, options) {
+        const grid = document.getElementById(containerId);
+        if (!grid) return;
+        const buttonLabel = options && options.buttonLabel ? options.buttonLabel : "Book Session";
+        grid.innerHTML = items.map(function (o, i) {
             const subtitleHtml = o.subtitle ? ` <small>${o.subtitle}</small>` : "";
+            const durationHtml = o.duration ? `<div class="offering-duration">${o.duration}</div>` : "";
             return `
-                <article class="offering-card">
+                <article class="offering-card card-in" data-tilt="8" style="--i:${i}">
                     <div class="offering-icon">${o.icon}</div>
                     <span class="offering-number">${o.number}</span>
                     <h3>${o.title}${subtitleHtml}</h3>
                     <p>${o.intro}</p>
-                    <div class="offering-price">${o.price}</div>
-                    <button class="learn-more-button" data-offering="${o.key}">Book Session <span>→</span></button>
+                    <div class="offering-meta">
+                        <div class="offering-price">${o.price}</div>
+                        ${durationHtml}
+                    </div>
+                    <button class="learn-more-button" data-offering="${o.key}">${buttonLabel} <span>→</span></button>
                 </article>
             `;
         }).join("");
     }
 
+    renderOfferingGrid("offeringsGrid", offerings);
+    renderOfferingGrid("consultationGrid", consultations);
+    renderOfferingGrid("corporateGrid", corporateOfferings, { buttonLabel: "Request a Quote" });
+    renderOfferingGrid("sadhanaGrid", sadhanas);
+
     /* =========================================================
-       3. OFFERING MODAL
+       3. OFFERING MODAL & CORPORATE QUOTE MODAL
        ========================================================= */
     const offeringModal = document.getElementById("offeringModal");
     const modalOverlay = document.getElementById("modalOverlay");
@@ -151,31 +448,83 @@
     const modalTitle = document.getElementById("modalTitle");
     const modalIntro = document.getElementById("modalIntro");
     const modalPrice = document.getElementById("modalPrice");
+    const modalDuration = document.getElementById("modalDuration");
+    const modalSupportsHeading = document.getElementById("modalSupportsHeading");
     const modalSupports = document.getElementById("modalSupports");
     const modalNote = document.getElementById("modalNote");
     const learnMoreButtons = document.querySelectorAll(".learn-more-button");
     const modalBookButton = document.getElementById("modalBookButton");
+    const modalQuoteButton = document.getElementById("modalQuoteButton");
+
+    const quoteModal = document.getElementById("quoteModal");
+    const quoteModalOverlay = document.getElementById("quoteModalOverlay");
+    const quoteModalClose = document.getElementById("quoteModalClose");
+    const corporateQuoteForm = document.getElementById("corporateQuoteForm");
+    const quoteEmailBtn = document.getElementById("quoteEmailBtn");
+    let currentModalOffering = null;
+
+    function syncBodyScrollLock() {
+        const anyOpen = (offeringModal && offeringModal.classList.contains("active")) ||
+            (quoteModal && quoteModal.classList.contains("active"));
+        document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
 
     function closeOfferingModal() {
         if (!offeringModal) return;
         offeringModal.classList.remove("active");
-        document.body.style.overflow = "";
+        syncBodyScrollLock();
+    }
+
+    function closeQuoteModal() {
+        if (!quoteModal) return;
+        quoteModal.classList.remove("active");
+        quoteModal.setAttribute("aria-hidden", "true");
+        syncBodyScrollLock();
+    }
+
+    function openQuoteModal(preselectSessionTitle) {
+        if (!quoteModal) return;
+        if (preselectSessionTitle && corporateQuoteForm) {
+            corporateQuoteForm.querySelectorAll('input[name="sessions"]').forEach(function (cb) {
+                cb.checked = cb.value === preselectSessionTitle;
+            });
+        }
+        quoteModal.classList.add("active");
+        quoteModal.setAttribute("aria-hidden", "false");
+        syncBodyScrollLock();
     }
 
     function openOfferingModal(offering) {
         if (!offeringModal || !offering) return;
+        currentModalOffering = offering;
         modalIcon.textContent = offering.icon;
         modalNumber.textContent = offering.number;
         modalTitle.textContent = offering.modalTitle;
         modalIntro.textContent = offering.intro;
         modalPrice.textContent = offering.price;
+        if (modalDuration) {
+            modalDuration.textContent = offering.duration || "";
+            modalDuration.style.display = offering.duration ? "inline-flex" : "none";
+        }
+        if (modalSupportsHeading) {
+            modalSupportsHeading.textContent = offering.supportsHeading || "WHAT THIS SESSION SUPPORTS";
+        }
         modalNote.textContent = offering.note;
         modalSupports.innerHTML = offering.supports.map(function (item) {
             return `<li>${item}</li>`;
         }).join("");
-        if (modalBookButton) modalBookButton.href = CONTACT.formUrl;
+        if (offering.isQuote) {
+            if (modalBookButton) modalBookButton.hidden = true;
+            if (modalQuoteButton) modalQuoteButton.hidden = false;
+        } else {
+            if (modalBookButton) {
+                modalBookButton.hidden = false;
+                modalBookButton.href = CONTACT.formUrl;
+            }
+            if (modalQuoteButton) modalQuoteButton.hidden = true;
+        }
         offeringModal.classList.add("active");
-        document.body.style.overflow = "hidden";
+        syncBodyScrollLock();
     }
 
     learnMoreButtons.forEach(function (button) {
@@ -184,11 +533,70 @@
         });
     });
 
+    if (modalQuoteButton) {
+        modalQuoteButton.addEventListener("click", function () {
+            const title = currentModalOffering ? currentModalOffering.title : "";
+            closeOfferingModal();
+            openQuoteModal(title);
+        });
+    }
+
+    document.querySelectorAll(".js-open-quote").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            openQuoteModal(btn.getAttribute("data-quote-session") || "");
+        });
+    });
+
     if (modalClose) modalClose.addEventListener("click", closeOfferingModal);
     if (modalOverlay) modalOverlay.addEventListener("click", closeOfferingModal);
+    if (quoteModalClose) quoteModalClose.addEventListener("click", closeQuoteModal);
+    if (quoteModalOverlay) quoteModalOverlay.addEventListener("click", closeQuoteModal);
+
+    function buildQuoteMessage() {
+        if (!corporateQuoteForm) return "";
+        const orgRole = document.getElementById("quoteOrgRole").value.trim();
+        const teamMode = document.getElementById("quoteTeamMode").value.trim();
+        const datesHours = document.getElementById("quoteDatesHours").value.trim();
+        const contact = document.getElementById("quoteContact").value.trim();
+        const checkedSessions = Array.from(corporateQuoteForm.querySelectorAll('input[name="sessions"]:checked'))
+            .map(function (cb) { return cb.value; });
+        return [
+            "Hello AIU Wellness & Consultation,",
+            "I would like to request a Corporate Wellness quote:",
+            "",
+            "• Organisation & Role: " + orgRole,
+            "• Team Size & Mode: " + teamMode,
+            "• Sessions of Interest: " + (checkedSessions.length ? checkedSessions.join(", ") : "Open to recommendation"),
+            "• Preferred Dates & Total Hours: " + datesHours,
+            "• Contact Details: " + contact
+        ].join("\n");
+    }
+
+    if (corporateQuoteForm) {
+        corporateQuoteForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (!corporateQuoteForm.reportValidity()) return;
+            const text = encodeURIComponent(buildQuoteMessage());
+            window.open(CONTACT.whatsappUrl + "?text=" + text, "_blank", "noopener,noreferrer");
+            closeQuoteModal();
+        });
+    }
+
+    if (quoteEmailBtn && corporateQuoteForm) {
+        quoteEmailBtn.addEventListener("click", function () {
+            if (!corporateQuoteForm.reportValidity()) return;
+            const subject = encodeURIComponent("Corporate Wellness Quote Request — AIU Wellness & Consultation");
+            const body = encodeURIComponent(buildQuoteMessage());
+            window.location.href = "mailto:" + CONTACT.email + "?subject=" + subject + "&body=" + body;
+            closeQuoteModal();
+        });
+    }
 
     document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") closeOfferingModal();
+        if (event.key === "Escape") {
+            closeOfferingModal();
+            closeQuoteModal();
+        }
     });
 
     /* =========================================================
@@ -204,7 +612,7 @@
 
         feedbackGrid.innerHTML = feedbackImages.map(function (item) {
             return `
-                <figure class="feedback-card">
+                <figure class="feedback-card" data-tilt="7">
                     <img src="${item.src}" alt="${item.alt}" loading="lazy">
                 </figure>
             `;
@@ -276,7 +684,7 @@
     /* =========================================================
        8. SCROLL REVEAL ANIMATIONS (Intersection Observer)
        ========================================================= */
-    const revealElements = document.querySelectorAll(".section-heading, .about-container, .feedback-section > *, .certificate-wrap, .offerings-grid, .return-container, .booking-container, .booking-disclaimer, .faq-section > *");
+    const revealElements = document.querySelectorAll(".section-heading, .about-container, .feedback-section > *, .certificate-wrap, .offerings-grid, .corporate-package-box, .sadhana-disclaimer, .return-container, .booking-container, .booking-disclaimer, .faq-section > *");
     revealElements.forEach(function (el) {
         el.classList.add("reveal");
     });
@@ -380,5 +788,84 @@
     const footerYear = document.getElementById("footerYear");
     if (footerYear) {
         footerYear.textContent = new Date().getFullYear();
+    }
+
+    /* =========================================================
+       13. ADVANCED & 3D ENHANCEMENTS
+       ========================================================= */
+    const finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* --- Scroll progress bar --- */
+    const scrollProgress = document.getElementById("scrollProgress");
+    if (scrollProgress) {
+        const updateProgress = function () {
+            const doc = document.documentElement;
+            const h = doc.scrollHeight - window.innerHeight;
+            scrollProgress.style.width = (h > 0 ? Math.min(100, window.scrollY / h * 100) : 0) + "%";
+        };
+        window.addEventListener("scroll", updateProgress, { passive: true });
+        updateProgress();
+    }
+
+    /* --- Cursor glow spotlight --- */
+    const cursorGlow = document.getElementById("cursorGlow");
+    if (cursorGlow && finePointer) {
+        cursorGlow.style.opacity = "1";
+        window.addEventListener("pointermove", function (e) {
+            cursorGlow.style.transform = "translate(" + (e.clientX - 220) + "px," + (e.clientY - 220) + "px)";
+        }, { passive: true });
+    }
+
+    /* --- Hero mouse parallax (3D depth) --- */
+    const heroVisual = document.querySelector(".hero-visual");
+    if (heroVisual && finePointer && !reducedMotion) {
+        let mx = 0, my = 0, cx = 0, cy = 0;
+        window.addEventListener("pointermove", function (e) {
+            mx = e.clientX / window.innerWidth - 0.5;
+            my = e.clientY / window.innerHeight - 0.5;
+        }, { passive: true });
+        const parallaxLoop = function () {
+            cx += (mx - cx) * 0.08;
+            cy += (my - cy) * 0.08;
+            heroVisual.style.transform = "translate3d(" + (-cx * 26) + "px," + (-cy * 26) + "px,0)";
+            requestAnimationFrame(parallaxLoop);
+        };
+        requestAnimationFrame(parallaxLoop);
+    }
+
+    /* --- 3D Tilt on data-tilt elements --- */
+    const tiltables = document.querySelectorAll("[data-tilt]");
+    if (tiltables.length && finePointer && !reducedMotion) {
+        tiltables.forEach(function (el) {
+            el.addEventListener("pointermove", function (e) {
+                const r = el.getBoundingClientRect();
+                if (!r.width || !r.height) return;
+                const x = (e.clientX - r.left) / r.width - 0.5;
+                const y = (e.clientY - r.top) / r.height - 0.5;
+                const max = parseFloat(el.getAttribute("data-tilt") || "9");
+                el.style.transform = "perspective(950px) rotateX(" + (-y * max) + "deg) rotateY(" + (x * max) + "deg) translateY(-6px)";
+            }, { passive: true });
+            el.addEventListener("pointerleave", function () {
+                el.style.transform = "";
+            });
+        });
+    }
+
+    /* --- Magnetic buttons --- */
+    const magneticEls = document.querySelectorAll(".js-book-link, .nav-book-button, .whatsapp-float, .primary-button, .secondary-button");
+    if (magneticEls.length && finePointer && !reducedMotion) {
+        magneticEls.forEach(function (el) {
+            el.addEventListener("pointermove", function (e) {
+                const r = el.getBoundingClientRect();
+                if (!r.width) return;
+                const dx = e.clientX - (r.left + r.width / 2);
+                const dy = e.clientY - (r.top + r.height / 2);
+                el.style.transform = "translate(" + (dx * 0.16) + "px," + (dy * 0.16) + "px)";
+            }, { passive: true });
+            el.addEventListener("pointerleave", function () {
+                el.style.transform = "";
+            });
+        });
     }
 });
