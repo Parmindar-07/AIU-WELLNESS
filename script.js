@@ -9,10 +9,10 @@ document.addEventListener("DOMContentLoaded", function () {
         whatsappUrl: "https://wa.me/919910808108",
         whatsappLabel: "+91 9910808108",
         email: "aiuwellness.sadhana@gmail.com",
-        instagramUrl: "https://www.instagram.com/shristi_sshrivastava",
-        instagramLabel: "@shristi_sshrivastava",
-        youtubeUrl: "https://www.youtube.com/@ShristiSshrivastava",
-        youtubeLabel: "@ShristiSshrivastava"
+        instagramUrl: "https://www.instagram.com/shristi_shrivastava15?evlk=MWg0MWhlMDF6cDB4NQ==",
+        instagramLabel: "@shristi_shrivastava15",
+        youtubeUrl: "https://youtube.com/@shristishrrivvastava?si=o4r0yiDQs1L4wzYO",
+        youtubeLabel: "@shristishrrivvastava"
     };
 
     /* =========================================================
