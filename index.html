@@ -190,7 +190,8 @@
                 <p class="section-description">
                     Well-being at work is not a perk, it is how teams stay focused, kind and productive. AIU Wellness &amp;
                     Consultation brings practical, human-centred sessions to your organisation, online or on-site. Every
-                    session is priced at ₹3,999 per hour, so you can start with one hour or build a series.
+                    session is priced at <button type="button" class="inline-price-lock js-unlock-pricing" data-locked-text="🔒 Unlock Fee" data-unlocked-text="₹3,999 per hour">🔒 Unlock Fee</button>,
+                    so you can start with one hour or build a series.
                 </p>
             </div>
             <div class="offerings-grid offerings-grid-3col" id="corporateGrid"></div>
@@ -206,7 +207,7 @@
                         <ol class="corporate-steps">
                             <li>Share your team size, goals and preferred dates in the quote form.</li>
                             <li>Join a free 30-minute discovery call to shape the right sessions.</li>
-                            <li>Receive a clear proposal at ₹3,999 per hour, then confirm and schedule.</li>
+                            <li>Receive a clear proposal <button type="button" class="inline-price-lock js-unlock-pricing" data-locked-text="🔒 Unlock Fee" data-unlocked-text="at ₹3,999 per hour">🔒 Unlock Fee</button>, then confirm and schedule.</li>
                         </ol>
                     </div>
                     <div class="corporate-package-block">
@@ -257,7 +258,8 @@
                 <h3 id="modalTitle">Build Compassion for Self &amp; Others</h3>
                 <p class="modal-intro" id="modalIntro">A gentle space to soften judgments, build empathy, and strengthen your relationship with yourself and others.</p>
                 <div class="modal-price-row">
-                    <div class="modal-price" id="modalPrice">₹999</div>
+                    <div class="modal-price" id="modalPrice" hidden></div>
+                    <button type="button" class="price-lock-btn js-unlock-pricing" id="modalPriceLockBtn" aria-label="Unlock fee details">🔒 Unlock Fee</button>
                     <div class="modal-duration" id="modalDuration"></div>
                 </div>
                 <div class="modal-details">
@@ -270,8 +272,60 @@
                         <p id="modalNote">This session is intended for reflective and wellness support.</p>
                     </div>
                 </div>
-                <a class="modal-book-button js-book-link" id="modalBookButton" href="#booking">Book Session</a>
-                <button type="button" class="modal-book-button modal-quote-button" id="modalQuoteButton" hidden>Request a Quote →</button>
+                <div class="modal-actions">
+                    <a class="modal-book-button js-book-link" id="modalBookButton" href="#booking">Book Session</a>
+                    <button type="button" class="modal-book-button modal-quote-button" id="modalQuoteButton" hidden>Request a Quote →</button>
+                    <button type="button" class="modal-share-button" id="modalShareButton" aria-label="Share this plan">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        Share Plan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="offering-modal" id="shareModal" aria-hidden="true">
+            <div class="modal-overlay" id="shareModalOverlay"></div>
+            <div class="modal-box share-modal-box">
+                <button class="modal-close" id="shareModalClose" aria-label="Close share options">×</button>
+                <span class="modal-number" id="shareModalCategory">SHARE PLAN</span>
+                <h3 id="shareModalTitle">Plan Details</h3>
+                <p class="modal-intro" id="shareModalPreview"></p>
+                <div class="share-options-grid">
+                    <a id="shareWhatsappLink" class="share-option-btn share-wa" href="#" target="_blank" rel="noopener noreferrer">
+                        <span>Share on WhatsApp</span>
+                        <small>Send plan details to any chat</small>
+                    </a>
+                    <a id="shareGmailLink" class="share-option-btn share-gmail" href="#" target="_blank" rel="noopener noreferrer">
+                        <span>Share via Gmail</span>
+                        <small>Compose email with plan details</small>
+                    </a>
+                    <button type="button" id="shareCopyBtn" class="share-option-btn share-copy">
+                        <span id="shareCopyLabel">Copy Plan Details</span>
+                        <small>Copy formatted text &amp; link</small>
+                    </button>
+                    <button type="button" id="shareNativeBtn" class="share-option-btn share-native" hidden>
+                        <span>More Apps…</span>
+                        <small>Instagram, Telegram, SMS &amp; more</small>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="offering-modal" id="unlockPricingModal" aria-hidden="true">
+            <div class="modal-overlay" id="unlockModalOverlay"></div>
+            <div class="modal-box unlock-modal-box">
+                <button class="modal-close" id="unlockModalClose" aria-label="Close password prompt">×</button>
+                <span class="modal-number">PROTECTED FEES</span>
+                <h3>Enter Password <span>to View Fees</span></h3>
+                <p class="modal-intro">Fees are locked. Enter the 4-digit passcode to unlock all session fees across the page.</p>
+                <form id="unlockPricingForm" class="unlock-form">
+                    <div class="quote-field">
+                        <label for="pricingPasswordInput">Password</label>
+                        <input type="password" inputmode="numeric" id="pricingPasswordInput" name="password" placeholder="Enter password" autocomplete="off" required>
+                    </div>
+                    <p class="unlock-error" id="pricingLockError" hidden>Incorrect password. Please try again.</p>
+                    <button type="submit" class="modal-book-button">Unlock Fees →</button>
+                </form>
             </div>
         </div>
 
@@ -315,7 +369,7 @@
                     </div>
                     <div class="quote-actions">
                         <button type="submit" class="modal-book-button">Send Quote Request on WhatsApp →</button>
-                        <button type="button" class="quote-email-button" id="quoteEmailBtn">Or Send via Email</button>
+                        <button type="button" class="quote-email-button" id="quoteEmailBtn">Or Send via Gmail</button>
                     </div>
                 </form>
             </div>
@@ -362,6 +416,10 @@
                             <strong>Personalized Journey</strong>
                         </div>
                         <a href="#booking" class="return-button js-book-link">Start Return to Self <span>→</span></a>
+                        <button type="button" class="return-share-button js-share-return" aria-label="Share Return to Self journey">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                            Share Journey
+                        </button>
                     </div>
                 </div>
                 <div class="journey-card">
@@ -433,7 +491,10 @@
                         </div>
                     </div>
                     <div class="booking-contact" id="bookingContact"></div>
-                    <a href="#booking" class="primary-button booking-cta js-book-link">Open Booking Form <span>→</span></a>
+                    <div class="booking-cta-row">
+                        <a href="#booking" class="primary-button booking-cta js-book-link">Open Booking Form <span>→</span></a>
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=aiuwellness.sadhana@gmail.com" target="_blank" rel="noopener noreferrer" class="secondary-button booking-gmail-cta" id="bookingGmailBtn">Connect via Gmail</a>
+                    </div>
                 </div>
                 <div class="booking-form-wrap">
                     <div class="booking-form-frame">

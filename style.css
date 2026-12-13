@@ -793,6 +793,61 @@ a {
     color: var(--forest);
 }
 
+.price-lock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px dashed rgba(199, 167, 106, 0.7);
+    background-color: rgba(199, 167, 106, 0.10);
+    color: var(--forest);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.price-lock-btn:hover {
+    background-color: rgba(199, 167, 106, 0.22);
+    border-color: var(--gold);
+}
+
+.price-lock-btn[hidden] {
+    display: none;
+}
+
+.inline-price-lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: 14px;
+    border: 1px dashed rgba(199, 167, 106, 0.75);
+    background-color: rgba(199, 167, 106, 0.12);
+    color: var(--forest);
+    font-family: inherit;
+    font-size: 0.9em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.inline-price-lock:hover {
+    background-color: rgba(199, 167, 106, 0.24);
+}
+
+.inline-price-lock.unlocked {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    cursor: default;
+}
+
 .offering-duration {
     font-family: var(--font-body);
     font-size: 12px;
@@ -808,25 +863,38 @@ a {
     color: #888;
 }
 
-.learn-more-button {
+.offering-card-actions {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid rgba(49, 72, 58, 0.15);
+    padding-top: 16px;
+}
+
+.offering-card > p + .offering-card-actions {
+    margin-top: auto;
+}
+
+.learn-more-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
     background: transparent;
     border: none;
-    border-top: 1px solid rgba(49, 72, 58, 0.15);
-    padding-top: 18px;
+    padding: 0;
     color: var(--forest);
     font-family: var(--font-body);
     font-size: 13px;
+    font-weight: 500;
     text-align: left;
     cursor: pointer;
     transition: 0.3s ease;
 }
 
 .learn-more-button span {
-    font-size: 20px;
+    font-size: 18px;
     transition: transform 0.3s ease;
 }
 
@@ -836,6 +904,29 @@ a {
 
 .learn-more-button:hover span {
     transform: translateX(6px);
+}
+
+.share-plan-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 20px;
+    border: 1px solid rgba(49, 72, 58, 0.22);
+    background-color: transparent;
+    color: var(--forest);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: 0.25s ease;
+}
+
+.share-plan-button:hover {
+    background-color: var(--forest);
+    border-color: var(--forest);
+    color: var(--white);
 }
 
 /* Note: Cards ab JS se price-order mein render hote hain — CSS order overrides ki zaroorat nahi. */
@@ -1002,6 +1093,88 @@ a {
     background-color: var(--gold);
 }
 
+.modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.modal-share-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 30px;
+    border: 1px solid rgba(49, 72, 58, 0.28);
+    background: transparent;
+    color: var(--forest);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.modal-share-button:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.share-modal-box {
+    max-width: 520px;
+}
+
+.share-options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.share-option-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 15px 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(49, 72, 58, 0.16);
+    background-color: var(--white);
+    color: var(--forest);
+    font-family: var(--font-body);
+    text-align: left;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.share-option-btn[hidden] {
+    display: none;
+}
+
+.share-option-btn span {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.share-option-btn small {
+    font-size: 12px;
+    color: #6b6e64;
+}
+
+.share-option-btn:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(49, 72, 58, 0.08);
+}
+
+.share-option-btn.share-wa:hover {
+    border-color: #25d366;
+}
+
+.share-option-btn.share-gmail:hover {
+    border-color: #c5221f;
+}
+
 .modal-price-row {
     display: flex;
     flex-wrap: wrap;
@@ -1142,7 +1315,8 @@ a {
     margin-bottom: 6px;
 }
 
-.quote-field input[type="text"] {
+.quote-field input[type="text"],
+.quote-field input[type="password"] {
     width: 100%;
     padding: 11px 14px;
     border: 1px solid rgba(49, 72, 58, 0.22);
@@ -1153,9 +1327,36 @@ a {
     color: var(--forest);
 }
 
-.quote-field input[type="text"]:focus {
+.quote-field input[type="text"]:focus,
+.quote-field input[type="password"]:focus {
     outline: none;
     border-color: var(--gold);
+}
+
+.unlock-modal-box {
+    max-width: 440px;
+}
+
+.unlock-modal-box h3 span {
+    font-style: italic;
+    color: var(--gold);
+}
+
+.unlock-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.unlock-error {
+    color: #b42318;
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0;
+}
+
+.unlock-error[hidden] {
+    display: none;
 }
 
 .quote-checkboxes {
@@ -1369,6 +1570,28 @@ a {
     transform: translateY(-2px);
 }
 
+.return-share-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border-radius: 30px;
+    border: 1px solid rgba(199, 167, 106, 0.55);
+    background: transparent;
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.return-share-button:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+}
+
 .return-button:hover span {
     transform: translateX(5px);
 }
@@ -1576,6 +1799,13 @@ a {
     color: var(--gold);
 }
 
+.booking-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
 .booking-cta {
     display: inline-flex;
     align-items: center;
@@ -1584,6 +1814,12 @@ a {
 
 .booking-cta span {
     font-size: 18px;
+}
+
+.booking-gmail-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .booking-form-frame {
@@ -2043,6 +2279,10 @@ a {
         font-size: 30px;
     }
 
+    .share-options-grid {
+        grid-template-columns: 1fr;
+    }
+
     .return-section {
         padding: 85px 6%;
     }
@@ -2352,8 +2592,8 @@ body {
 
 .offering-card .offering-icon,
 .offering-card h3,
-.offering-card .offering-price,
-.offering-card .learn-more-button {
+.offering-card .offering-meta,
+.offering-card .offering-card-actions {
     transform: translateZ(26px);
     transform-style: preserve-3d;
 }
@@ -2490,8 +2730,8 @@ body {
 
     .offering-card .offering-icon,
     .offering-card h3,
-    .offering-card .offering-price,
-    .offering-card .learn-more-button {
+    .offering-card .offering-meta,
+    .offering-card .offering-card-actions {
         transform: none;
     }
 

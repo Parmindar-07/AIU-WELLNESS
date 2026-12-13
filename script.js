@@ -15,6 +15,23 @@ document.addEventListener("DOMContentLoaded", function () {
         youtubeLabel: "@shristishrrivvastava"
     };
 
+    const PRICING_PASSCODE = "2580";
+    let isPricingUnlocked = false;
+    try {
+        isPricingUnlocked = sessionStorage.getItem("aiuPricingUnlocked") === "1";
+    } catch (e) {}
+
+    function gmailComposeUrl(subject, body, to) {
+        const params = new URLSearchParams({
+            view: "cm",
+            fs: "1"
+        });
+        if (to) params.set("to", to);
+        if (subject) params.set("su", subject);
+        if (body) params.set("body", body);
+        return "https://mail.google.com/mail/?" + params.toString();
+    }
+
     /* =========================================================
        1. OFFERINGS DATA — single source for cards + modal
        ========================================================= */
@@ -401,21 +418,56 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     ];
 
+    const returnToSelfPlan = {
+        key: "return-to-self",
+        categoryLabel: "SIGNATURE JOURNEY",
+        sectionId: "return-to-self",
+        title: "Return to Self — Inner Healing & Dharma Alignment",
+        modalTitle: "Return to Self — Inner Healing & Dharma Alignment",
+        duration: "8 Weeks · Personalized Journey",
+        intro: "An 8-week personalised journey to understand your patterns, release what no longer serves you, and build a deeper connection with yourself.",
+        supports: [
+            "1:1 Coaching & Healing Sessions (45–60 minutes each)",
+            "WhatsApp reflections, support & check-ins throughout your journey",
+            "Voice note support, an additional session & personalised practices"
+        ],
+        note: "Begins with a 30-minute Discovery Call via Google Meet."
+    };
+
     const offeringMap = {};
-    [offerings, consultations, corporateOfferings, sadhanas].forEach(function (group) {
-        group.forEach(function (o) { offeringMap[o.key] = o; });
+    [
+        { list: offerings, categoryLabel: "WELLNESS SESSION", sectionId: "offerings" },
+        { list: consultations, categoryLabel: "CONSULTATION", sectionId: "consultation" },
+        { list: corporateOfferings, categoryLabel: "CORPORATE WELLNESS", sectionId: "corporate-wellness" },
+        { list: sadhanas, categoryLabel: "SADHANA FOR WISH FULFILMENT", sectionId: "sadhana" }
+    ].forEach(function (group) {
+        group.list.forEach(function (o) {
+            o.categoryLabel = group.categoryLabel;
+            o.sectionId = group.sectionId;
+            offeringMap[o.key] = o;
+        });
     });
+
+    function getDisplayDuration(o) {
+        if (!o.duration) return "";
+        if (isPricingUnlocked) return o.duration;
+        return o.duration.replace(/:\s*₹[\d,]+/g, "").trim();
+    }
 
     /* =========================================================
        2. RENDER OFFERINGS GRIDS (shared renderer for all categories)
        ========================================================= */
+    const shareIconSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+
     function renderOfferingGrid(containerId, items, options) {
         const grid = document.getElementById(containerId);
         if (!grid) return;
         const buttonLabel = options && options.buttonLabel ? options.buttonLabel : "Book Session";
         grid.innerHTML = items.map(function (o, i) {
             const subtitleHtml = o.subtitle ? ` <small>${o.subtitle}</small>` : "";
-            const durationHtml = o.duration ? `<div class="offering-duration">${o.duration}</div>` : "";
+            const durationHtml = o.duration
+                ? `<div class="offering-duration" data-duration-key="${o.key}">${getDisplayDuration(o)}</div>`
+                : "";
             return `
                 <article class="offering-card card-in" data-tilt="8" style="--i:${i}">
                     <div class="offering-icon">${o.icon}</div>
@@ -423,10 +475,16 @@ document.addEventListener("DOMContentLoaded", function () {
                     <h3>${o.title}${subtitleHtml}</h3>
                     <p>${o.intro}</p>
                     <div class="offering-meta">
-                        <div class="offering-price">${o.price}</div>
+                        <div class="offering-price-slot" data-price-key="${o.key}"></div>
                         ${durationHtml}
                     </div>
-                    <button class="learn-more-button" data-offering="${o.key}">${buttonLabel} <span>→</span></button>
+                    <div class="offering-card-actions">
+                        <button type="button" class="learn-more-button" data-offering="${o.key}">${buttonLabel} <span>→</span></button>
+                        <button type="button" class="share-plan-button" data-share-offering="${o.key}" aria-label="Share ${o.title}" title="Share this plan">
+                            ${shareIconSvg}
+                            <span>Share</span>
+                        </button>
+                    </div>
                 </article>
             `;
         }).join("");
@@ -438,7 +496,7 @@ document.addEventListener("DOMContentLoaded", function () {
     renderOfferingGrid("sadhanaGrid", sadhanas);
 
     /* =========================================================
-       3. OFFERING MODAL & CORPORATE QUOTE MODAL
+       3. OFFERING MODAL, SHARE MODAL, UNLOCK MODAL & QUOTE MODAL
        ========================================================= */
     const offeringModal = document.getElementById("offeringModal");
     const modalOverlay = document.getElementById("modalOverlay");
@@ -448,6 +506,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const modalTitle = document.getElementById("modalTitle");
     const modalIntro = document.getElementById("modalIntro");
     const modalPrice = document.getElementById("modalPrice");
+    const modalPriceLockBtn = document.getElementById("modalPriceLockBtn");
     const modalDuration = document.getElementById("modalDuration");
     const modalSupportsHeading = document.getElementById("modalSupportsHeading");
     const modalSupports = document.getElementById("modalSupports");
@@ -455,6 +514,26 @@ document.addEventListener("DOMContentLoaded", function () {
     const learnMoreButtons = document.querySelectorAll(".learn-more-button");
     const modalBookButton = document.getElementById("modalBookButton");
     const modalQuoteButton = document.getElementById("modalQuoteButton");
+    const modalShareButton = document.getElementById("modalShareButton");
+
+    const shareModal = document.getElementById("shareModal");
+    const shareModalOverlay = document.getElementById("shareModalOverlay");
+    const shareModalClose = document.getElementById("shareModalClose");
+    const shareModalCategory = document.getElementById("shareModalCategory");
+    const shareModalTitle = document.getElementById("shareModalTitle");
+    const shareModalPreview = document.getElementById("shareModalPreview");
+    const shareWhatsappLink = document.getElementById("shareWhatsappLink");
+    const shareGmailLink = document.getElementById("shareGmailLink");
+    const shareCopyBtn = document.getElementById("shareCopyBtn");
+    const shareCopyLabel = document.getElementById("shareCopyLabel");
+    const shareNativeBtn = document.getElementById("shareNativeBtn");
+
+    const unlockPricingModal = document.getElementById("unlockPricingModal");
+    const unlockModalOverlay = document.getElementById("unlockModalOverlay");
+    const unlockModalClose = document.getElementById("unlockModalClose");
+    const unlockPricingForm = document.getElementById("unlockPricingForm");
+    const pricingPasswordInput = document.getElementById("pricingPasswordInput");
+    const pricingLockError = document.getElementById("pricingLockError");
 
     const quoteModal = document.getElementById("quoteModal");
     const quoteModalOverlay = document.getElementById("quoteModalOverlay");
@@ -462,11 +541,88 @@ document.addEventListener("DOMContentLoaded", function () {
     const corporateQuoteForm = document.getElementById("corporateQuoteForm");
     const quoteEmailBtn = document.getElementById("quoteEmailBtn");
     let currentModalOffering = null;
+    let currentSharePlan = null;
 
     function syncBodyScrollLock() {
         const anyOpen = (offeringModal && offeringModal.classList.contains("active")) ||
+            (shareModal && shareModal.classList.contains("active")) ||
+            (unlockPricingModal && unlockPricingModal.classList.contains("active")) ||
             (quoteModal && quoteModal.classList.contains("active"));
         document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
+    function syncModalPricing(offering) {
+        if (!offering) return;
+        if (modalPrice) {
+            if (isPricingUnlocked && offering.price) {
+                modalPrice.textContent = offering.price;
+                modalPrice.hidden = false;
+            } else {
+                modalPrice.textContent = "";
+                modalPrice.hidden = true;
+            }
+        }
+        if (modalPriceLockBtn) {
+            modalPriceLockBtn.hidden = isPricingUnlocked || !offering.price;
+        }
+        const displayDuration = getDisplayDuration(offering);
+        if (modalDuration) {
+            modalDuration.textContent = displayDuration;
+            modalDuration.style.display = displayDuration ? "inline-flex" : "none";
+        }
+    }
+
+    function syncPricingUI() {
+        document.querySelectorAll("[data-price-key]").forEach(function (slot) {
+            const o = offeringMap[slot.getAttribute("data-price-key")];
+            if (!o) return;
+            if (isPricingUnlocked) {
+                slot.innerHTML = `<div class="offering-price">${o.price}</div>`;
+            } else {
+                slot.innerHTML = `<button type="button" class="price-lock-btn js-unlock-pricing" aria-label="Unlock fee for ${o.title}">🔒 Unlock Fee</button>`;
+            }
+        });
+        document.querySelectorAll("[data-duration-key]").forEach(function (el) {
+            const o = offeringMap[el.getAttribute("data-duration-key")];
+            if (o) el.textContent = getDisplayDuration(o);
+        });
+        document.querySelectorAll(".inline-price-lock").forEach(function (btn) {
+            if (isPricingUnlocked) {
+                btn.textContent = btn.getAttribute("data-unlocked-text") || "";
+                btn.classList.add("unlocked");
+                btn.setAttribute("aria-disabled", "true");
+            } else {
+                btn.textContent = btn.getAttribute("data-locked-text") || "🔒 Unlock Fee";
+                btn.classList.remove("unlocked");
+                btn.removeAttribute("aria-disabled");
+            }
+        });
+        if (currentModalOffering && offeringModal && offeringModal.classList.contains("active")) {
+            syncModalPricing(currentModalOffering);
+        }
+    }
+
+    syncPricingUI();
+
+    function closeUnlockModal() {
+        if (!unlockPricingModal) return;
+        unlockPricingModal.classList.remove("active");
+        unlockPricingModal.setAttribute("aria-hidden", "true");
+        if (pricingLockError) pricingLockError.hidden = true;
+        if (pricingPasswordInput) pricingPasswordInput.value = "";
+        syncBodyScrollLock();
+    }
+
+    function openUnlockModal() {
+        if (!unlockPricingModal || isPricingUnlocked) return;
+        if (pricingLockError) pricingLockError.hidden = true;
+        if (pricingPasswordInput) pricingPasswordInput.value = "";
+        unlockPricingModal.classList.add("active");
+        unlockPricingModal.setAttribute("aria-hidden", "false");
+        syncBodyScrollLock();
+        if (pricingPasswordInput) {
+            setTimeout(function () { pricingPasswordInput.focus(); }, 60);
+        }
     }
 
     function closeOfferingModal() {
@@ -475,10 +631,70 @@ document.addEventListener("DOMContentLoaded", function () {
         syncBodyScrollLock();
     }
 
+    function closeShareModal() {
+        if (!shareModal) return;
+        shareModal.classList.remove("active");
+        shareModal.setAttribute("aria-hidden", "true");
+        syncBodyScrollLock();
+    }
+
     function closeQuoteModal() {
         if (!quoteModal) return;
         quoteModal.classList.remove("active");
         quoteModal.setAttribute("aria-hidden", "true");
+        syncBodyScrollLock();
+    }
+
+    function getPlanShareUrl(plan) {
+        const base = window.location.href.split("#")[0];
+        return base + "#plan=" + encodeURIComponent(plan.key);
+    }
+
+    function buildPlanShareText(plan) {
+        const lines = [
+            "AIU Wellness & Consultation — " + (plan.categoryLabel || "PLAN"),
+            "*" + (plan.modalTitle || plan.title) + "*"
+        ];
+        const duration = getDisplayDuration(plan);
+        if (duration) lines.push("Duration: " + duration);
+        if (isPricingUnlocked && plan.price) lines.push("Fee: " + plan.price);
+        lines.push("", plan.intro);
+        if (plan.supports && plan.supports.length) {
+            lines.push("", (plan.supportsHeading || "What this supports") + ":");
+            plan.supports.forEach(function (item) {
+                lines.push("• " + item);
+            });
+        }
+        if (plan.note) lines.push("", "Note: " + plan.note);
+        lines.push("", "View plan: " + getPlanShareUrl(plan));
+        return lines.join("\n");
+    }
+
+    function openShareModal(plan) {
+        if (!plan || !shareModal) return;
+        currentSharePlan = plan;
+        const shareText = buildPlanShareText(plan);
+        const shareUrl = getPlanShareUrl(plan);
+        const planTitle = plan.modalTitle || plan.title;
+
+        if (shareModalCategory) shareModalCategory.textContent = "SHARE · " + (plan.categoryLabel || "PLAN");
+        if (shareModalTitle) shareModalTitle.textContent = planTitle;
+        if (shareModalPreview) shareModalPreview.textContent = plan.intro;
+        if (shareWhatsappLink) {
+            shareWhatsappLink.href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+        }
+        if (shareGmailLink) {
+            shareGmailLink.href = gmailComposeUrl(
+                planTitle + " — AIU Wellness & Consultation",
+                shareText
+            );
+        }
+        if (shareCopyLabel) shareCopyLabel.textContent = "Copy Plan Details";
+        if (shareNativeBtn) {
+            shareNativeBtn.hidden = !(typeof navigator.share === "function");
+        }
+        shareModal.classList.add("active");
+        shareModal.setAttribute("aria-hidden", "false");
         syncBodyScrollLock();
     }
 
@@ -501,11 +717,7 @@ document.addEventListener("DOMContentLoaded", function () {
         modalNumber.textContent = offering.number;
         modalTitle.textContent = offering.modalTitle;
         modalIntro.textContent = offering.intro;
-        modalPrice.textContent = offering.price;
-        if (modalDuration) {
-            modalDuration.textContent = offering.duration || "";
-            modalDuration.style.display = offering.duration ? "inline-flex" : "none";
-        }
+        syncModalPricing(offering);
         if (modalSupportsHeading) {
             modalSupportsHeading.textContent = offering.supportsHeading || "WHAT THIS SESSION SUPPORTS";
         }
@@ -533,6 +745,62 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    document.querySelectorAll(".share-plan-button").forEach(function (button) {
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();
+            openShareModal(offeringMap[button.getAttribute("data-share-offering")]);
+        });
+    });
+
+    document.querySelectorAll(".js-share-return").forEach(function (button) {
+        button.addEventListener("click", function () {
+            openShareModal(returnToSelfPlan);
+        });
+    });
+
+    if (modalShareButton) {
+        modalShareButton.addEventListener("click", function () {
+            if (!currentModalOffering) return;
+            const offering = currentModalOffering;
+            closeOfferingModal();
+            openShareModal(offering);
+        });
+    }
+
+    if (shareCopyBtn) {
+        shareCopyBtn.addEventListener("click", function () {
+            if (!currentSharePlan) return;
+            const text = buildPlanShareText(currentSharePlan);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () {
+                    if (shareCopyLabel) shareCopyLabel.textContent = "Copied ✓";
+                    setTimeout(function () {
+                        if (shareCopyLabel) shareCopyLabel.textContent = "Copy Plan Details";
+                    }, 2000);
+                });
+            } else {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                if (shareCopyLabel) shareCopyLabel.textContent = "Copied ✓";
+            }
+        });
+    }
+
+    if (shareNativeBtn) {
+        shareNativeBtn.addEventListener("click", function () {
+            if (!currentSharePlan || typeof navigator.share !== "function") return;
+            navigator.share({
+                title: (currentSharePlan.modalTitle || currentSharePlan.title) + " — AIU Wellness & Consultation",
+                text: buildPlanShareText(currentSharePlan),
+                url: getPlanShareUrl(currentSharePlan)
+            }).catch(function () {});
+        });
+    }
+
     if (modalQuoteButton) {
         modalQuoteButton.addEventListener("click", function () {
             const title = currentModalOffering ? currentModalOffering.title : "";
@@ -549,8 +817,40 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (modalClose) modalClose.addEventListener("click", closeOfferingModal);
     if (modalOverlay) modalOverlay.addEventListener("click", closeOfferingModal);
+    if (shareModalClose) shareModalClose.addEventListener("click", closeShareModal);
+    if (shareModalOverlay) shareModalOverlay.addEventListener("click", closeShareModal);
+    if (unlockModalClose) unlockModalClose.addEventListener("click", closeUnlockModal);
+    if (unlockModalOverlay) unlockModalOverlay.addEventListener("click", closeUnlockModal);
     if (quoteModalClose) quoteModalClose.addEventListener("click", closeQuoteModal);
     if (quoteModalOverlay) quoteModalOverlay.addEventListener("click", closeQuoteModal);
+
+    document.addEventListener("click", function (event) {
+        const trigger = event.target.closest(".js-unlock-pricing");
+        if (!trigger || isPricingUnlocked) return;
+        event.stopPropagation();
+        openUnlockModal();
+    });
+
+    if (unlockPricingForm) {
+        unlockPricingForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const entered = pricingPasswordInput ? pricingPasswordInput.value.trim() : "";
+            if (entered === PRICING_PASSCODE) {
+                isPricingUnlocked = true;
+                try {
+                    sessionStorage.setItem("aiuPricingUnlocked", "1");
+                } catch (e) {}
+                syncPricingUI();
+                closeUnlockModal();
+            } else {
+                if (pricingLockError) pricingLockError.hidden = false;
+                if (pricingPasswordInput) {
+                    pricingPasswordInput.value = "";
+                    pricingPasswordInput.focus();
+                }
+            }
+        });
+    }
 
     function buildQuoteMessage() {
         if (!corporateQuoteForm) return "";
@@ -585,9 +885,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (quoteEmailBtn && corporateQuoteForm) {
         quoteEmailBtn.addEventListener("click", function () {
             if (!corporateQuoteForm.reportValidity()) return;
-            const subject = encodeURIComponent("Corporate Wellness Quote Request — AIU Wellness & Consultation");
-            const body = encodeURIComponent(buildQuoteMessage());
-            window.location.href = "mailto:" + CONTACT.email + "?subject=" + subject + "&body=" + body;
+            const gmailUrl = gmailComposeUrl(
+                "Corporate Wellness Quote Request — AIU Wellness & Consultation",
+                buildQuoteMessage(),
+                CONTACT.email
+            );
+            window.open(gmailUrl, "_blank", "noopener,noreferrer");
             closeQuoteModal();
         });
     }
@@ -595,9 +898,31 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
             closeOfferingModal();
+            closeShareModal();
+            closeUnlockModal();
             closeQuoteModal();
         }
     });
+
+    // Deep link support for shared plan URLs (#plan=<key>)
+    function handleSharedPlanHash() {
+        const hash = window.location.hash || "";
+        if (!hash.startsWith("#plan=")) return;
+        const key = decodeURIComponent(hash.slice(6));
+        if (key === "return-to-self") {
+            const section = document.getElementById("return-to-self");
+            if (section) section.scrollIntoView({ behavior: "smooth" });
+            return;
+        }
+        const plan = offeringMap[key];
+        if (plan) {
+            const section = document.getElementById(plan.sectionId);
+            if (section) section.scrollIntoView({ behavior: "smooth" });
+            openOfferingModal(plan);
+        }
+    }
+    handleSharedPlanHash();
+    window.addEventListener("hashchange", handleSharedPlanHash);
 
     /* =========================================================
        4. FEEDBACK GRID
@@ -629,11 +954,20 @@ document.addEventListener("DOMContentLoaded", function () {
         return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
     }
 
+    const gmailInquiryUrl = gmailComposeUrl(
+        "Session Inquiry — AIU Wellness & Consultation",
+        "Hello Shristi,\n\nI would like to connect regarding an AIU Wellness & Consultation session.",
+        CONTACT.email
+    );
+
+    const bookingGmailBtn = document.getElementById("bookingGmailBtn");
+    if (bookingGmailBtn) bookingGmailBtn.href = gmailInquiryUrl;
+
     const bookingContact = document.getElementById("bookingContact");
     if (bookingContact) {
         bookingContact.innerHTML = [
             contactLink(CONTACT.whatsappUrl, "WhatsApp: " + CONTACT.whatsappLabel),
-            contactLink("mailto:" + CONTACT.email, "Email: " + CONTACT.email, false),
+            contactLink(gmailInquiryUrl, "Gmail: " + CONTACT.email),
             contactLink(CONTACT.instagramUrl, "Instagram: " + CONTACT.instagramLabel),
             contactLink(CONTACT.youtubeUrl, "YouTube: " + CONTACT.youtubeLabel)
         ].join("");
@@ -643,9 +977,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (footerConnect) {
         footerConnect.insertAdjacentHTML("beforeend", [
             contactLink(CONTACT.whatsappUrl, "WhatsApp"),
+            contactLink(gmailInquiryUrl, "Gmail"),
             contactLink(CONTACT.instagramUrl, "Instagram"),
-            contactLink(CONTACT.youtubeUrl, "YouTube"),
-            contactLink("mailto:" + CONTACT.email, "Email", false)
+            contactLink(CONTACT.youtubeUrl, "YouTube")
         ].join(""));
     }
 
